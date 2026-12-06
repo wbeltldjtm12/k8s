@@ -1,0 +1,42 @@
+name: Build registration source zip
+
+on:
+  push:
+    branches:
+      - chatgpt-registration-zip-20261207
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Build registration ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package/backend/infra package/backend/analysis package/backend/intelligence package/frontend
+          cp backend/main.py package/backend/main.py
+          cp backend/infra/cache.py package/backend/infra/cache.py
+          cp backend/analysis/analyzers.py package/backend/analysis/analyzers.py
+          cp backend/analysis/graph.py package/backend/analysis/graph.py
+          cp backend/infra/metrics.py package/backend/infra/metrics.py
+          cp backend/intelligence/llm.py package/backend/intelligence/llm.py
+          cp frontend/app.py package/frontend/app.py
+          cd package
+          zip -r ../kubein_registration_source.zip backend frontend
+          cd ..
+          unzip -l kubein_registration_source.zip
+
+      - name: Upload registration ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubein-registration-source
+          path: kubein_registration_source.zip
+          if-no-files-found: error
+          retention-days: 1
